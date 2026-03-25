@@ -1,13 +1,803 @@
 ---
-title: Hello World
-description: Your first document
+title: Radial Menu
+description: A highly customizable, animated radial context menu built with Tailwind CSS, supporting both Framer Motion and GSAP.
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+import { 
+  BasicExample, 
+  QuadrantExample, 
+  SubMenuExample, 
+  GsapVsMotionExample, 
+  ThemedExample 
+} from "@/components/examples/RadialMenuExamples";
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
-## What is Next?
+# Radial Menu
 
-<Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
-</Cards>
+The `RadialMenu` component is a circular navigation menu providing quick access to actions around a central anchor. It has been built with an expanded API supporting custom sizing, arc angles, sub-menus, positioning, and is offered in two identical variants: **Framer Motion** and **GSAP**.
+
+## Basic Usage
+
+By default, the Radial Menu will center itself relative to its container and distribute items evenly across a 360-degree circle.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <BasicExample />
+  </Tab>
+  <Tab value="Code">
+```tsx
+import { RadialMenuMotion } from "@/components/ui/RadialMenuMotion";
+import { Home, Settings, User, Mail, Bell } from "lucide-react";
+
+export function BasicExample() {
+  const items = [
+    { id: "1", title: "Home", icon: <Home /> },
+    { id: "2", title: "Profile", icon: <User /> },
+    { id: "3", title: "Settings", icon: <Settings />, status: "active" as const },
+    { id: "4", title: "Messages", icon: <Mail />, status: "standby" as const },
+    { id: "5", title: "Alerts", icon: <Bell />, status: "offline" as const },
+  ];
+
+  return (
+    <div className="flex justify-center items-center h-96 w-full relative">
+      <RadialMenuMotion items={items} />
+    </div>
+  );
+}
+```
+  </Tab>
+</Tabs>
+
+## Quadrant & Corner Positioning
+
+You can restrict the menu to a specific arc (e.g. 90 degrees) by using `startAngle` and `endAngle`. Combined with the `position` prop (`bottom-right`, `top-left`, etc.), it acts perfectly as a corner FAB (Floating Action Button).
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <QuadrantExample />
+  </Tab>
+  <Tab value="Code">
+```tsx
+import { RadialMenuMotion } from "@/components/ui/RadialMenuMotion";
+import { Home, Settings, User } from "lucide-react";
+
+export function QuadrantExample() {
+  const items = [
+    { id: "1", title: "Home", icon: <Home /> },
+    { id: "2", title: "Profile", icon: <User /> },
+    { id: "3", title: "Settings", icon: <Settings /> },
+  ];
+
+  return (
+    <div className="flex justify-center items-center h-96 w-full relative">
+      <RadialMenuMotion 
+        items={items} 
+        position="bottom-right"
+        startAngle={-180}
+        endAngle={-90}
+        radius={220}
+        itemSize={80}
+      />
+      <RadialMenuMotion 
+        items={items} 
+        position="top-left"
+        startAngle={0}
+        endAngle={90}
+        radius={150}
+        itemSize={60}
+      />
+    </div>
+  );
+}
+```
+  </Tab>
+</Tabs>
+
+
+## Sub-Menus Supported
+
+Items within the API can have an `items` array property representing a sub-menu. When clicked, the menu transitions cleanly to the next level of actions. Clicking the center button returns you to the top level.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <SubMenuExample />
+  </Tab>
+  <Tab value="Code">
+```tsx
+import { RadialMenuMotion } from "@/components/ui/RadialMenuMotion";
+import { Camera, Video, Music, Shield, Key } from "lucide-react";
+
+export function SubMenuExample() {
+  const items = [
+    { 
+      id: "media", 
+      title: "Media", 
+      icon: <Camera />,
+      items: [
+        { id: "photo", title: "Photo", icon: <Camera />, status: "active" as const },
+        { id: "video", title: "Video", icon: <Video /> },
+        { id: "audio", title: "Audio", icon: <Music /> },
+      ]
+    },
+    { 
+      id: "security", 
+      title: "Security", 
+      icon: <Shield />,
+      items: [
+        { id: "keys", title: "Keys", icon: <Key /> },
+      ]
+    }
+  ];
+
+  return (
+    <div className="flex justify-center items-center h-[500px] w-full relative">
+      <RadialMenuMotion items={items} radius={180} />
+    </div>
+  );
+}
+```
+  </Tab>
+</Tabs>
+
+## GSAP vs Framer Motion
+
+The component comes in two flavors: `RadialMenuMotion` (using `motion/react`) and `RadialMenuGSAP` (using `@gsap/react`). Both variants respect the same unified API and props!
+
+<Tabs items={['Preview', 'Usage', 'Motion Source', 'GSAP Source']}>
+  <Tab value="Preview">
+    <GsapVsMotionExample />
+  </Tab>
+  <Tab value="Usage">
+```tsx
+import { RadialMenuMotion } from "@/components/ui/RadialMenuMotion";
+import { RadialMenuGSAP } from "@/components/ui/RadialMenuGSAP";
+import { Home, User } from "lucide-react";
+
+export function GsapVsMotionExample() {
+  const items = [
+    { id: "1", title: "Home", icon: <Home /> },
+    { id: "2", title: "Profile", icon: <User /> },
+  ];
+
+  return (
+    <div className="flex flex-col md:flex-row h-[500px] w-full relative">
+      <div className="flex-1 flex items-center justify-center">
+        <RadialMenuMotion items={items} radius={130} itemSize={65} />
+      </div>
+      <div className="flex-1 flex items-center justify-center">
+        <RadialMenuGSAP items={items} radius={130} itemSize={65} />
+      </div>
+    </div>
+  );
+}
+```
+  </Tab>
+  <Tab value="Motion Source">
+```tsx
+"use client";
+
+import { useState, useEffect } from "react";
+import React from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { cn } from "@/lib/cn";
+
+export interface MenuItem {
+    id: string;
+    icon: React.ReactNode;
+    title: string;
+    subtitle?: string;
+    value?: string;
+    content?: string;
+    color?: string;
+    stats?: { label: string; value: string }[];
+    alertLevel?: "none" | "warning" | "critical";
+    status?: "active" | "standby" | "offline" | "none";
+    button?: { label: string; link: string };
+    items?: MenuItem[]; // For sub-menus
+}
+
+export interface RadialMenuProps {
+    items: MenuItem[];
+    centerIcon?: React.ReactNode;
+    radius?: number;
+    itemSize?: number;
+    startAngle?: number;
+    endAngle?: number;
+    className?: string;
+    itemClassName?: string;
+    onSelectItem?: (item: MenuItem) => void;
+    selectedId?: string | null;
+    staggerDelay?: number;
+    position?: "center" | "bottom-right" | "bottom-left" | "top-right" | "top-left" | "custom";
+}
+
+function CircularMenuItem({
+    item,
+    index,
+    total,
+    radius,
+    itemSize,
+    startAngle,
+    endAngle,
+    isOpen,
+    onSelect,
+    isSelected,
+    itemClassName,
+    staggerDelay,
+}: {
+    item: MenuItem;
+    index: number;
+    total: number;
+    radius: number;
+    itemSize: number;
+    startAngle: number;
+    endAngle: number;
+    isOpen: boolean;
+    onSelect: (item: MenuItem) => void;
+    isSelected: boolean;
+    itemClassName?: string;
+    staggerDelay: number;
+}) {
+    const angleRange = endAngle - startAngle;
+    const isFullCircle = Math.abs(angleRange) >= 360;
+    const divider = isFullCircle ? total : Math.max(1, total - 1);
+    
+    // Calculate angle in radians
+    const angleRad = (startAngle + (index * angleRange) / divider) * (Math.PI / 180);
+    const x = Math.cos(angleRad) * radius;
+    const y = Math.sin(angleRad) * radius;
+
+    const statusColor =
+        item.status === "active"
+            ? "bg-green-500"
+            : item.status === "standby"
+            ? "bg-amber-500"
+            : item.status === "offline"
+            ? "bg-gray-500"
+            : "hidden";
+
+    return (
+        <motion.button
+            onClick={() => onSelect(item)}
+            className={cn(
+                "absolute flex flex-col items-center justify-center rounded-2xl shadow-md border group",
+                "bg-zinc-900 border-zinc-700 hover:border-orange-500 text-zinc-400",
+                isSelected ? "border-orange-500 bg-zinc-800 text-orange-500 shadow-orange-500/20" : "",
+                itemClassName
+            )}
+            style={{
+                width: itemSize,
+                height: itemSize,
+                marginLeft: -itemSize / 2,
+                marginTop: -itemSize / 2,
+            }}
+            initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
+            animate={
+                isOpen
+                    ? { x, y, opacity: 1, scale: 1 }
+                    : { x: 0, y: 0, opacity: 0, scale: 0 }
+            }
+            transition={{
+                duration: 0.4,
+                scale: { type: "spring", visualDuration: 0.4, bounce: 0.5 },
+                delay: isOpen ? index * staggerDelay : 0,
+            }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+        >
+            {item.status && item.status !== "none" && (
+                <div
+                    className={cn(
+                        "absolute top-2 right-2 w-2 h-2 rounded-full",
+                        statusColor
+                    )}
+                />
+            )}
+
+            <div className="flex flex-col items-center justify-center gap-1 z-10 w-full h-full p-2">
+                {React.isValidElement(item.icon) && React.cloneElement(item.icon as React.ReactElement<any>, {
+                    className: cn("w-6 h-6", isSelected ? "text-orange-500" : "group-hover:text-orange-400 text-zinc-400"),
+                })}
+                {item.title && (
+                   <span
+                       className={cn(
+                           "text-[10px] font-bold uppercase tracking-wider text-center px-1 w-full overflow-hidden text-ellipsis whitespace-nowrap",
+                           isSelected ? "text-orange-500" : "group-hover:text-zinc-200 text-zinc-400"
+                       )}
+                   >
+                       {item.title}
+                   </span>
+                )}
+            </div>
+        </motion.button>
+    );
+}
+
+export function RadialMenuMotion({
+    items,
+    centerIcon,
+    radius = 160,
+    itemSize = 72,
+    startAngle = -90,
+    endAngle = 270,
+    className,
+    itemClassName,
+    onSelectItem,
+    selectedId,
+    staggerDelay = 0.05,
+    position = "center",
+}: RadialMenuProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [currentItems, setCurrentItems] = useState<MenuItem[]>(items);
+    const [history, setHistory] = useState<MenuItem[][]>([]);
+
+    useEffect(() => {
+        setCurrentItems(items);
+        setHistory([]);
+    }, [items]);
+
+    const handleSelect = (item: MenuItem) => {
+        if (onSelectItem) {
+            onSelectItem(item);
+        }
+        if (item.items && item.items.length > 0) {
+            setHistory([...history, currentItems]);
+            setCurrentItems(item.items);
+        }
+    };
+
+    const handleCenterClick = () => {
+        if (history.length > 0) {
+            const prev = history[history.length - 1];
+            setHistory(history.slice(0, -1));
+            setCurrentItems(prev);
+        } else {
+            setIsOpen(!isOpen);
+        }
+    };
+
+    const positionClasses = {
+      "center": "flex items-center justify-center",
+      "bottom-right": "absolute bottom-10 right-10",
+      "bottom-left": "absolute bottom-10 left-10",
+      "top-right": "absolute top-10 right-10",
+      "top-left": "absolute top-10 left-10",
+      "custom": ""
+    };
+
+    const isCenter = position === "center";
+
+    return (
+        <div 
+          className={cn(
+            "relative pointer-events-none", 
+            positionClasses[position], 
+            className
+          )} 
+          style={{ width: isCenter ? '100%' : itemSize, height: isCenter ? '100%' : itemSize }}
+        >
+            <motion.button
+                onClick={handleCenterClick}
+                className={cn(
+                  "absolute z-20 pointer-events-auto flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-700 shadow-xl",
+                  isOpen ? "border-orange-500 shadow-orange-500/20" : "hover:border-zinc-500"
+                )}
+                style={{ 
+                  width: itemSize, 
+                  height: itemSize,
+                  left: isCenter ? "50%" : "0%",
+                  top: isCenter ? "50%" : "0%",
+                  marginLeft: isCenter ? -itemSize / 2 : 0,
+                  marginTop: isCenter ? -itemSize / 2 : 0,
+                }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ duration: 0.3 }}
+            >
+                {history.length > 0 ? (
+                    <div className="flex flex-col items-center justify-center text-zinc-400 hover:text-orange-500">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </div>
+                ) : centerIcon ? centerIcon : (
+                    <div className="flex flex-col gap-1.5 items-center justify-center">
+                        <motion.div animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} className="w-6 h-0.5 bg-zinc-400" />
+                        <motion.div animate={{ opacity: isOpen ? 0 : 1 }} className="w-6 h-0.5 bg-zinc-400" />
+                        <motion.div animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} className="w-6 h-0.5 bg-zinc-400" />
+                    </div>
+                )}
+            </motion.button>
+
+            <div 
+              className="absolute z-10 pointer-events-none"
+              style={{
+                left: isCenter ? "50%" : "50%",
+                top: isCenter ? "50%" : "50%",
+              }}
+            >
+                <div className="pointer-events-auto">
+                    <AnimatePresence mode="popLayout">
+                        {isOpen && currentItems.map((item, i) => (
+                            <CircularMenuItem
+                                key={item.id}
+                                item={item}
+                                index={i}
+                                total={currentItems.length}
+                                radius={radius}
+                                itemSize={itemSize}
+                                startAngle={startAngle}
+                                endAngle={endAngle}
+                                isOpen={isOpen}
+                                isSelected={selectedId === item.id}
+                                itemClassName={itemClassName}
+                                staggerDelay={staggerDelay}
+                                onSelect={handleSelect}
+                            />
+                        ))}
+                    </AnimatePresence>
+                </div>
+            </div>
+        </div>
+    );
+}
+```
+  </Tab>
+  <Tab value="GSAP Source">
+```tsx
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import React from "react";
+import { cn } from "@/lib/cn";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import type { MenuItem, RadialMenuProps } from "./RadialMenuMotion";
+
+function CircularMenuItemGSAP({
+    item,
+    index,
+    total,
+    radius,
+    itemSize,
+    startAngle,
+    endAngle,
+    isOpen,
+    onSelect,
+    isSelected,
+    itemClassName,
+}: {
+    item: MenuItem;
+    index: number;
+    total: number;
+    radius: number;
+    itemSize: number;
+    startAngle: number;
+    endAngle: number;
+    isOpen: boolean;
+    onSelect: (item: MenuItem) => void;
+    isSelected: boolean;
+    itemClassName?: string;
+}) {
+    const itemRef = useRef<HTMLButtonElement>(null);
+
+    const angleRange = endAngle - startAngle;
+    const isFullCircle = Math.abs(angleRange) >= 360;
+    const divider = isFullCircle ? total : Math.max(1, total - 1);
+    
+    // Calculate angle in radians
+    const angleRad = (startAngle + (index * angleRange) / divider) * (Math.PI / 180);
+    const targetX = Math.cos(angleRad) * radius;
+    const targetY = Math.sin(angleRad) * radius;
+
+    // We rely on parent to stagger, but we can also animate each item individually if needed.
+    // However, it is simpler for each item to just handle its own animation for isOpen 
+    // to keep it modular, since we might unmount or remount them.
+
+    const statusColor =
+        item.status === "active"
+            ? "bg-green-500"
+            : item.status === "standby"
+            ? "bg-amber-500"
+            : item.status === "offline"
+            ? "bg-gray-500"
+            : "hidden";
+
+    return (
+        <button
+            ref={itemRef}
+            onClick={() => onSelect(item)}
+            className={cn(
+                "absolute flex flex-col items-center justify-center rounded-2xl shadow-md border group",
+                "bg-zinc-900 border-zinc-700 hover:border-orange-500 text-zinc-400 opacity-0 scale-0", // Init states for GSAP
+                "gsap-menu-item", // Class for parent to target all items for staggering
+                isSelected ? "border-orange-500 bg-zinc-800 text-orange-500 shadow-orange-500/20" : "",
+                itemClassName
+            )}
+            style={{
+                width: itemSize,
+                height: itemSize,
+                marginLeft: -itemSize / 2,
+                marginTop: -itemSize / 2,
+            }}
+            data-x={targetX}
+            data-y={targetY}
+        >
+            {item.status && item.status !== "none" && (
+                <div
+                    className={cn(
+                        "absolute top-2 right-2 w-2 h-2 rounded-full",
+                        statusColor
+                    )}
+                />
+            )}
+
+            <div className="flex flex-col items-center justify-center gap-1 z-10 w-full h-full p-2">
+                {React.isValidElement(item.icon) && React.cloneElement(item.icon as React.ReactElement<any>, {
+                    className: cn("w-6 h-6 transition-colors", isSelected ? "text-orange-500" : "group-hover:text-orange-400 text-zinc-400"),
+                })}
+                {item.title && (
+                   <span
+                       className={cn(
+                           "text-[10px] font-bold uppercase tracking-wider text-center px-1 w-full overflow-hidden text-ellipsis whitespace-nowrap transition-colors",
+                           isSelected ? "text-orange-500" : "group-hover:text-zinc-200 text-zinc-400"
+                       )}
+                   >
+                       {item.title}
+                   </span>
+                )}
+            </div>
+        </button>
+    );
+}
+
+export function RadialMenuGSAP({
+    items,
+    centerIcon,
+    radius = 160,
+    itemSize = 72,
+    startAngle = -90,
+    endAngle = 270,
+    className,
+    itemClassName,
+    onSelectItem,
+    selectedId,
+    staggerDelay = 0.05,
+    position = "center",
+}: RadialMenuProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [currentItems, setCurrentItems] = useState<MenuItem[]>(items);
+    const [history, setHistory] = useState<MenuItem[][]>([]);
+    
+    const containerRef = useRef<HTMLDivElement>(null);
+    const centerBtnRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        setCurrentItems(items);
+        setHistory([]);
+    }, [items]);
+
+    const handleSelect = (item: MenuItem) => {
+        if (onSelectItem) {
+            onSelectItem(item);
+        }
+        if (item.items && item.items.length > 0) {
+            setHistory([...history, currentItems]);
+            setCurrentItems(item.items);
+            // We need to keep it open
+            setIsOpen(true);
+        }
+    };
+
+    const handleCenterClick = () => {
+        if (history.length > 0) {
+            const prev = history[history.length - 1];
+            setHistory(history.slice(0, -1));
+            setCurrentItems(prev);
+        } else {
+            setIsOpen(!isOpen);
+        }
+    };
+
+    useGSAP(() => {
+        if (!containerRef.current) return;
+        
+        const menuItems = containerRef.current.querySelectorAll('.gsap-menu-item');
+        if (menuItems.length === 0) return;
+
+        if (isOpen) {
+            gsap.to(menuItems, {
+                x: (i, target) => parseFloat(target.getAttribute('data-x') || "0"),
+                y: (i, target) => parseFloat(target.getAttribute('data-y') || "0"),
+                scale: 1,
+                opacity: 1,
+                duration: 0.5,
+                stagger: staggerDelay,
+                ease: "back.out(1.5)",
+            });
+        } else {
+            gsap.to(menuItems, {
+                x: 0,
+                y: 0,
+                scale: 0,
+                opacity: 0,
+                duration: 0.4,
+                stagger: staggerDelay / 2, // stagger faster on close
+                ease: "power2.inOut",
+            });
+        }
+        
+    }, { dependencies: [isOpen, currentItems], scope: containerRef });
+
+    // Inner icon rotation for center button
+    useGSAP(() => {
+        if (!centerBtnRef.current || history.length > 0) return;
+        const lines = centerBtnRef.current.querySelectorAll('.btn-line');
+        if (lines.length === 3) {
+            gsap.to(lines[0], { rotation: isOpen ? 45 : 0, y: isOpen ? 8 : 0, duration: 0.3 });
+            gsap.to(lines[1], { opacity: isOpen ? 0 : 1, duration: 0.3 });
+            gsap.to(lines[2], { rotation: isOpen ? -45 : 0, y: isOpen ? -8 : 0, duration: 0.3 });
+        }
+    }, { dependencies: [isOpen, history], scope: containerRef });
+
+    // Provide context safe for hover interactions
+    const { contextSafe } = useGSAP({ scope: containerRef });
+
+    // Center hover effects
+    const handleMouseEnter = contextSafe(() => {
+        gsap.to(centerBtnRef.current, { scale: 1.05, duration: 0.2 });
+    });
+    
+    const handleMouseLeave = contextSafe(() => {
+        gsap.to(centerBtnRef.current, { scale: 1, duration: 0.2 });
+    });
+
+    const handleMouseDown = contextSafe(() => {
+        gsap.to(centerBtnRef.current, { scale: 0.95, duration: 0.1 });
+    });
+    
+    const handleMouseUp = contextSafe(() => {
+        gsap.to(centerBtnRef.current, { scale: 1.05, duration: 0.1 });
+    });
+
+
+    const positionClasses = {
+      "center": "flex items-center justify-center",
+      "bottom-right": "absolute bottom-10 right-10",
+      "bottom-left": "absolute bottom-10 left-10",
+      "top-right": "absolute top-10 right-10",
+      "top-left": "absolute top-10 left-10",
+      "custom": ""
+    };
+
+    const isCenter = position === "center";
+
+    return (
+        <div ref={containerRef}
+          className={cn(
+            "relative pointer-events-none", 
+            positionClasses[position], 
+            className
+          )} 
+          style={{ width: isCenter ? '100%' : itemSize, height: isCenter ? '100%' : itemSize }}
+        >
+            <button
+                ref={centerBtnRef}
+                onClick={handleCenterClick}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+                onMouseDown={handleMouseDown}
+                onMouseUp={handleMouseUp}
+                className={cn(
+                  "absolute z-20 pointer-events-auto flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-700 shadow-xl overflow-hidden transition-colors",
+                  isOpen ? "border-orange-500 shadow-orange-500/20" : "hover:border-zinc-500"
+                )}
+                style={{ 
+                  width: itemSize, 
+                  height: itemSize,
+                  left: isCenter ? "50%" : "0%",
+                  top: isCenter ? "50%" : "0%",
+                  marginLeft: isCenter ? -itemSize / 2 : 0,
+                  marginTop: isCenter ? -itemSize / 2 : 0,
+                }}
+            >
+                {history.length > 0 ? (
+                    <div className="flex flex-col items-center justify-center text-zinc-400 hover:text-orange-500">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </div>
+                ) : centerIcon ? centerIcon : (
+                    <div className="flex flex-col gap-1.5 items-center justify-center">
+                        <div className="w-6 h-0.5 bg-zinc-400 btn-line" />
+                        <div className="w-6 h-0.5 bg-zinc-400 btn-line" />
+                        <div className="w-6 h-0.5 bg-zinc-400 btn-line" />
+                    </div>
+                )}
+            </button>
+
+            <div 
+              className="absolute z-10 pointer-events-none"
+              style={{
+                left: isCenter ? "50%" : "50%",
+                top: isCenter ? "50%" : "50%",
+              }}
+            >
+                <div className="pointer-events-auto">
+                    {/* With GSAP we shouldn't dynamically unmount immediately or we can't animate out.
+                        To keep it simple, we render currentItems, but their animation is managed by useGSAP. */}
+                    {currentItems.map((item, i) => (
+                        <CircularMenuItemGSAP
+                            key={item.id}
+                            item={item}
+                            index={i}
+                            total={currentItems.length}
+                            radius={radius}
+                            itemSize={itemSize}
+                            startAngle={startAngle}
+                            endAngle={endAngle}
+                            isOpen={isOpen}
+                            isSelected={selectedId === item.id}
+                            itemClassName={itemClassName}
+                            onSelect={handleSelect}
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+```
+  </Tab>
+</Tabs>
+
+## Themed Customization
+
+The menu accepts standard `className` and `itemClassName` rendering it capable of fitting into light modes or specific design systems easily.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <ThemedExample />
+  </Tab>
+  <Tab value="Code">
+```tsx
+import { RadialMenuMotion } from "@/components/ui/RadialMenuMotion";
+import { Home, User } from "lucide-react";
+
+export function ThemedExample() {
+    const items = [
+      { id: "1", title: "Home", icon: <Home /> },
+      { id: "2", title: "Profile", icon: <User /> },
+    ];
+
+    return (
+        <div className="flex justify-center items-center h-96 w-full bg-slate-100 relative">
+            <RadialMenuMotion 
+                items={items} 
+                className="text-slate-900"
+                itemClassName="bg-white border-slate-200 text-slate-600 hover:border-blue-500 shadow-sm"
+                radius={160}
+            />
+        </div>
+    );
+}
+```
+  </Tab>
+</Tabs>
+
+## API Reference
+
+### RadialMenuProps
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `items` | `MenuItem[]` | required | The array of action items to display. |
+| `radius` | `number` | `160` | Distance (in pixels) from the center. |
+| `itemSize` | `number` | `72` | Width and height of each circular item. |
+| `startAngle` | `number` | `-90` | Starting degree for item layout. |
+| `endAngle` | `number` | `270` | Ending degree for item layout. |
+| `position` | `"center" \| "bottom-right" \| "bottom-left" \| "top-right" \| "top-left" \| "custom"` | `"center"` | Placement anchor. |
+| `staggerDelay` | `number` | `0.05` | Delay time in seconds between each item animation. |
+| `className` | `string` | | Tailwind container classes. |
+| `itemClassName` | `string` | | Tailwind classes applied to all items. |
+

@@ -1,45 +1,51 @@
-# react-menu-radial
+<div align="center">
+<img src="./public/icon.png" width="100" height="100">
+  <h1>🌀 React Radial Menu</h1>
+  <p><strong>The ultimate, highly-customizable circular context menu for modern React applications.</strong></p>
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+</div>
+<img src="./public/banner.png"  >
+<br />
 
-Run development server:
+## ✨ Stop Building Boring Menus
+Transform your user experience with **React Radial Menu**, a stunning, interactive, and physics-driven circular menu component. Whether you need a sleek floating action button (FAB) in the corner of your screen, a central command palette, or deeply nested interactive tool rings, React Radial Menu delivers.
 
-```bash
-npm run dev
-# or
-pnpm dev
-# or
-yarn dev
+## 🚀 Features
+
+- **Dual Physics Engines**: Choose your flavor! Ships with identical implementations backed by **Framer Motion** and **GSAP**.
+- **Infinite Nesting**: Built-in support for sub-menus and recursive drill-downs without writing complex routing logic.
+- **Geometry Control**: Limit your radial spread to specific arcs (90°, 180°, etc.) for perfect corner or edge placements.
+- **Tailwind Native**: Zero forced inline styles. Target everything with clean Tailwind CSS utility classes.
+- **TypeScript First**: End-to-end type safety out of the box.
+
+## 🛠 Tech Stack Supported
+- **Framework**: React 19+ / Next.js
+- **Styling**: Tailwind CSS / Vanilla CSS
+- **Animation**: `@gsap/react` & `gsap` OR `motion/react`
+
+## 📦 Quick Start
+Simply copy and paste the `RadialMenuMotion.tsx` or `RadialMenuGSAP.tsx` into your `components/ui` folder, configure your items, and watch it spin into action!
+
+```tsx
+import { RadialMenuGSAP, MenuItem } from "@/components/ui/RadialMenuGSAP";
+import { Home, Settings, User } from "lucide-react";
+
+const items: MenuItem[] = [
+  { id: "1", title: "Home", icon: <Home /> },
+  { id: "2", title: "Profile", icon: <User /> },
+  { id: "3", title: "Config", icon: <Settings /> },
+];
+
+export default function App() {
+  return (
+    <RadialMenuGSAP 
+      items={items} 
+      position="center" 
+      radius={150} 
+    />
+  );
+}
 ```
 
-Open http://localhost:3000 with your browser to see the result.
-
-## Explore
-
-In the project, you can see:
-
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
-
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
-
-### Fumadocs MDX
-
-A `source.config.ts` config file has been included, you can customise different options like frontmatter schema.
-
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
-
-## Learn More
-
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+## 📄 License
+MIT License. Created by vmaspad.

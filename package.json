@@ -10,15 +10,17 @@
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@takumi-rs/image-response": "^0.68.17",
     "fumadocs-core": "16.6.6",
     "fumadocs-mdx": "14.2.8",
     "fumadocs-ui": "16.6.6",
+    "gsap": "^3.14.2",
     "lucide-react": "^0.570.0",
     "next": "16.1.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "tailwind-merge": "^3.4.1",
-    "@takumi-rs/image-response": "^0.68.17"
+    "tailwind-merge": "^3.4.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
